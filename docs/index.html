@@ -1,47 +1,259 @@
 <!doctype html>
 <html lang="ko">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>언어별 합산 벤치마크</title>
   <style>
+    @font-face {
+      font-family: 'D2Coding';
+      src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611121616@d2coding/d2coding/D2CodingBold-Ver1.4.0-20261003.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light dark;
-      font-family: system-ui, sans-serif;
+      font-family: 'D2Coding', system-ui, sans-serif;
     }
-    body { margin: 0; }
-    main { max-width: 52rem; margin: 3rem auto; padding: 0 1rem; }
-    h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); }
-    table { width: 100%; border-collapse: collapse; }
-    th, td {
+
+    body {
+      margin: 0;
+      font-family: 'D2Coding', system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 90rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+    }
+
+    #baseline {
+      margin-inline-start: 0.5rem;
+      padding: 0.3rem 0.5rem;
+      font: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
       padding: 0.65rem 0.45rem;
       border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
       text-align: left;
     }
-    .number { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .number {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: color-mix(in srgb, currentColor 6%, transparent);
+    }
+
+    tbody tr.selected {
+      background: color-mix(in srgb, Highlight 19%, transparent);
+    }
+
+    .language-button {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .results-layout {
+      display: grid;
+      grid-template-columns: minmax(29rem, 1fr) minmax(26rem, 1fr);
+      align-items: start;
+      gap: 2rem;
+      overflow-x: auto;
+    }
+
+    #chart-heading {
+      margin-block-start: 0;
+    }
+
+    .chart-axis,
+    .chart-row {
+      display: grid;
+      grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 3fr) 6rem;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .chart-ticks {
+      grid-column: 2;
+      position: relative;
+      height: 1.15rem;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-ticks span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+
+    .chart-ticks span:first-child {
+      transform: none;
+    }
+
+    .chart-ticks span:last-child {
+      transform: translateX(-100%);
+    }
+
+    .chart-list {
+      list-style: none;
+      margin: 0.5rem 0 0;
+      padding: 0;
+    }
+
+    .chart-row {
+      padding: 0.35rem 0;
+      border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+      overflow-wrap: anywhere;
+    }
+
+    .chart-row.selected {
+      background: color-mix(in srgb, Highlight 19%, transparent);
+    }
+
+    .chart-track {
+      height: 0.65rem;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+
+    .chart-bar {
+      display: block;
+      height: 100%;
+      width: var(--bar-width);
+      background: #39796b;
+    }
+
+    .chart-row.selected .chart-bar {
+      background: Highlight;
+    }
+  </style>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/github-fork-ribbon-css/0.2.3/gh-fork-ribbon.min.css" />
+  <style>
+    .github-fork-ribbon:before {
+      background-color: #090;
+    }
   </style>
 </head>
+
 <body>
+  <a class="github-fork-ribbon right-top fixed" href="https://github.com/bluetsys/language-benchmarking"
+    data-ribbon="Fork me on GitHub" title="Fork me on GitHub" target="_blank">Fork me on GitHub</a>
   <main>
     <h1>언어별 합산 벤치마크</h1>
     <p>1부터 100,000,000까지의 합계를 계산한 결과입니다.</p>
     <p id="status" role="status" hidden></p>
-    <table aria-label="언어별 합산 결과" hidden>
-      <thead>
-        <tr>
-          <th scope="col">언어</th>
-          <th scope="col" class="number">합계</th>
-          <th scope="col" class="number">경과 시간 (초)</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+    <p id="comparison-controls" hidden>
+      <label for="baseline">기준 언어</label>
+      <select id="baseline"></select>
+    </p>
+    <div class="results-layout" role="region" aria-label="벤치마크 표와 차트" tabindex="0">
+      <table aria-label="언어별 합산 결과" hidden>
+        <thead>
+          <tr>
+            <th scope="col">언어</th>
+            <th scope="col" class="number">합계</th>
+            <th scope="col" class="number">경과 시간 (초)</th>
+            <th scope="col" class="number">기준 대비 속도</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <section id="elapsed-chart" aria-labelledby="chart-heading" hidden>
+        <h2 id="chart-heading">언어별 경과 시간</h2>
+        <p>가로축은 로그 눈금(초)이며, 왼쪽에 가까울수록 빠릅니다.</p>
+        <div class="chart-axis" aria-hidden="true">
+          <div class="chart-ticks"></div>
+        </div>
+        <ol class="chart-list" aria-label="경과 시간이 빠른 순서"></ol>
+      </section>
+    </div>
   </main>
   <script src="./meage.js"></script>
   <script>
     const results = globalThis.benchmarkResults;
     const table = document.querySelector('table');
     const status = document.querySelector('#status');
+    const baseline = document.querySelector('#baseline');
+    const chart = document.querySelector('#elapsed-chart');
+
+    function compareSpeed(seconds, baselineSeconds) {
+      if (seconds <= 0 || baselineSeconds <= 0) return '비교 불가';
+      if (seconds === baselineSeconds) return '동일';
+      if (seconds < baselineSeconds) {
+        return `${(baselineSeconds / seconds).toFixed(2)}배 빠름`;
+      }
+      return `${(seconds / baselineSeconds).toFixed(2)}배 느림`;
+    }
+
+    function createElapsedChart(results) {
+      const positiveTimes = results.map(({ elapsedSeconds }) => Number(elapsedSeconds))
+        .filter((seconds) => Number.isFinite(seconds) && seconds > 0);
+      if (positiveTimes.length === 0) return [];
+
+      const minPower = Math.floor(Math.log10(Math.min(...positiveTimes)));
+      const span = Math.max(1, Math.ceil(Math.log10(Math.max(...positiveTimes))) - minPower);
+      const step = Math.ceil(span / 4);
+      const scale = Math.ceil(span / step) * step;
+      const ticks = chart.querySelector('.chart-ticks');
+      const list = chart.querySelector('.chart-list');
+
+      for (let offset = 0; offset <= scale; offset += step) {
+        const tick = document.createElement('span');
+        tick.style.left = `${100 * offset / scale}%`;
+        tick.textContent = String(10 ** (minPower + offset));
+        ticks.append(tick);
+      }
+
+      chart.hidden = false;
+      return results.map(({ language, elapsedSeconds }) => {
+        const seconds = Number(elapsedSeconds);
+        const percent = seconds > 0 ? 100 * (Math.log10(seconds) - minPower) / scale : 0;
+        const item = document.createElement('li');
+        item.className = 'chart-row';
+
+        const label = document.createElement('span');
+        label.textContent = language;
+        const track = document.createElement('span');
+        track.className = 'chart-track';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('span');
+        bar.className = 'chart-bar';
+        bar.style.setProperty('--bar-width', `${percent}%`);
+        track.append(bar);
+        const value = document.createElement('span');
+        value.className = 'number';
+        value.textContent = seconds.toFixed(6);
+
+        item.append(label, track, value);
+        list.append(item);
+        return item;
+      });
+    }
 
     if (!Array.isArray(results) || results.length === 0) {
       status.textContent = '벤치마크 결과를 불러올 수 없습니다.';
@@ -51,18 +263,54 @@
       const sortedResults = [...results].sort(
         (first, second) => Number(first.elapsedSeconds) - Number(second.elapsedSeconds),
       );
-      for (const { language, sum, elapsedSeconds } of sortedResults) {
+      const chartRows = createElapsedChart(sortedResults);
+      const comparisonRows = sortedResults.map(({ language, sum, elapsedSeconds }, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = language;
+        baseline.append(option);
+
         const row = body.insertRow();
-        row.insertCell().textContent = language;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'language-button';
+        button.textContent = language;
+        row.insertCell().append(button);
+        row.addEventListener('click', () => {
+          baseline.selectedIndex = index;
+          updateComparisons();
+        });
         const sumCell = row.insertCell();
         sumCell.textContent = String(sum);
         sumCell.className = 'number';
         const timeCell = row.insertCell();
         timeCell.textContent = Number(elapsedSeconds).toFixed(6);
         timeCell.className = 'number';
+        const comparisonCell = row.insertCell();
+        comparisonCell.className = 'number';
+        return { row, button, comparisonCell };
+      });
+
+      function updateComparisons() {
+        const baselineIndex = baseline.selectedIndex;
+        const baselineSeconds = Number(sortedResults[baselineIndex].elapsedSeconds);
+        comparisonRows.forEach(({ row, button, comparisonCell }, index) => {
+          const selected = index === baselineIndex;
+          row.classList.toggle('selected', selected);
+          chartRows[index]?.classList.toggle('selected', selected);
+          button.setAttribute('aria-pressed', String(selected));
+          comparisonCell.textContent = selected
+            ? '기준'
+            : compareSpeed(Number(sortedResults[index].elapsedSeconds), baselineSeconds);
+        });
       }
+
+      baseline.addEventListener('change', updateComparisons);
+      updateComparisons();
+      document.querySelector('#comparison-controls').hidden = false;
       table.hidden = false;
     }
   </script>
 </body>
+
 </html>

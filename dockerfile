@@ -7,46 +7,47 @@ FROM base as fortran
 WORKDIR /src
 COPY fortran/app.f90 .
 RUN gfortran -O3 -o ./app app.f90
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM base as lua
 WORKDIR /src
 RUN apt-get install -y lua-socket
 COPY lua/app.lua .
-RUN lua app.lua >> result.txt
+ENTRYPOINT ["lua", "app.lua"]
 
 # ==================================================
 FROM base as open-cobol
 WORKDIR /src
 COPY cobol/app.cbl .
 RUN cobc -x -O3 -free -o ./app app.cbl
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM base as scala
 WORKDIR /src
 COPY scala/app.scala .
-RUN scala -nobootcp -nc app.scala >> result.txt
+RUN scalac -d . app.scala
+ENTRYPOINT ["scala", "-nobootcp", "-nc", "-cp", ".", "HelloWorld"]
 
 # ==================================================
 FROM base as sqllite
 WORKDIR /src
 COPY sql-sqlite/app.sql .
-RUN sqlite3 < app.sql >> result.txt
+ENTRYPOINT ["sh", "-c", "exec sqlite3 -batch -bail < app.sql"]
 
 # ==================================================
 FROM base as basic
 WORKDIR /src
 COPY basic/app.yab .
-RUN yabasic app.yab >> result.txt
+ENTRYPOINT ["yabasic", "app.yab"]
 
 # ==================================================
 FROM base as pascal
 WORKDIR /src
 COPY pascal/app.pas .
 RUN fpc -Si -O3 app.pas
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM gcc as nasm
@@ -56,20 +57,20 @@ RUN apt-get install -y nasm
 COPY assembly/app.asm .
 RUN nasm -f elf64 app.asm -o app.obj
 RUN gcc -no-pie -o app app.obj
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM node as node
 WORKDIR /src
 COPY nodejs/app.js .
-RUN node app.js >> result.txt
+ENTRYPOINT ["node", "app.js"]
 
 # ==================================================
 FROM gcc as gcc
 WORKDIR /src
 COPY c/app.c .
 RUN gcc -O3 -o app app.c
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM mcr.microsoft.com/dotnet/sdk:11.0 as dotnet-cs
@@ -77,123 +78,122 @@ WORKDIR /src
 COPY csharp/csharp.csproj .
 COPY csharp/Program.cs .
 RUN dotnet build -c Release
-RUN ./bin/Release/net11.0/csharp >> result.txt
+ENTRYPOINT ["./bin/Release/net11.0/csharp"]
 
 # ==================================================
 FROM python as python
 WORKDIR /src
 COPY python/app.py .
-RUN python app.py >> result.txt
+ENTRYPOINT ["python", "app.py"]
 
 # ==================================================
 FROM pypy as pypy
 WORKDIR /src
 COPY python/app.py .
-RUN pypy app.py pypy >> result.txt
+ENTRYPOINT ["pypy", "app.py", "pypy"]
 
 # ==================================================
 FROM ruby as ruby
 WORKDIR /src
 COPY ruby/app.ru .
-RUN ruby --jit app.ru >> result.txt
+ENTRYPOINT ["ruby", "--jit", "app.ru"]
 
 # ==================================================
 FROM base as openjdk
 WORKDIR /src
 COPY java/app.java .
-RUN java app.java openjdk >> result.txt
+RUN javac app.java
+ENTRYPOINT ["java", "app", "openjdk"]
 
 # ==================================================
 FROM julia as julia
 WORKDIR /src
 COPY julia/app.jl .
-RUN julia -O3 app.jl >> result.txt
+ENTRYPOINT ["julia", "-O3", "app.jl"]
 
 # ==================================================
 FROM golang as golang
 WORKDIR /src
 COPY golang/app.go app.go
 RUN go build app.go
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM rust as rust
 WORKDIR /src
 COPY rust/. .
-RUN cargo run --release >> result.txt
+RUN cargo build --release --locked
+ENTRYPOINT ["./target/release/app"]
 
 # ==================================================
 FROM r-base as r-base
 WORKDIR /src
 COPY r-lang/app.r app.r
-RUN Rscript --no-echo app.r >> result.txt
+ENTRYPOINT ["Rscript", "--no-echo", "app.r"]
 
 # ==================================================
 FROM zenika/kotlin as kotlin
 WORKDIR /src
 COPY kotlin/app.kt .
 RUN kotlinc -d app.jar app.kt
-RUN java -jar ./app.jar >> result.txt
+ENTRYPOINT ["java", "-jar", "./app.jar"]
 
 # ==================================================
 FROM dart as dart
 WORKDIR /src
 COPY dart/app.dart .
 RUN dart compile exe -o app app.dart
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM perl as perl
 WORKDIR /src
 COPY perl/app.pl .
-RUN perl app.pl >> result.txt
+ENTRYPOINT ["perl", "app.pl"]
 
 # ==================================================
 FROM swift as swift
 WORKDIR /src
 COPY swift/app.swift .
 RUN swiftc -O -g app.swift
-RUN ./app >> result.txt
+ENTRYPOINT ["./app"]
 
 # ==================================================
 FROM intel/oneapi-hpckit:devel-ubuntu22.04 as intelfortran
 WORKDIR /src
 COPY fortran/app.f90 .
 RUN ifort -O3 -o ./app app.f90
-RUN ./app " - intel" >> result.txt
+ENTRYPOINT ["./app", " - intel"]
 
 # ==================================================
-FROM base
-WORKDIR /app
-COPY --from=nasm /src/result.txt ./nasm.txt
-COPY --from=node /src/result.txt ./node.txt
-COPY --from=gcc /src/result.txt ./gcc.txt
-COPY --from=dotnet-cs /src/result.txt ./dotnet-cs.txt
-COPY --from=python /src/result.txt ./python.txt
-COPY --from=ruby /src/result.txt ./ruby.txt
-COPY --from=openjdk /src/result.txt ./openjdk.txt
-COPY --from=julia /src/result.txt ./julia.txt
-COPY --from=fortran /src/result.txt ./fortran.txt
-COPY --from=rust /src/result.txt ./rust.txt
-COPY --from=golang /src/result.txt ./golang.txt
-COPY --from=r-base /src/result.txt ./r-base.txt
-COPY --from=open-cobol /src/result.txt ./open-cobol.txt
-COPY --from=kotlin /src/result.txt ./kotlin.txt
-COPY --from=dart /src/result.txt ./dart.txt
-COPY --from=perl /src/result.txt ./perl.txt
-COPY --from=scala /src/result.txt ./scala.txt
-COPY --from=swift /src/result.txt ./swift.txt
-COPY --from=lua /src/result.txt ./lua.txt
-COPY --from=sqllite /src/result.txt ./sqllite.txt
-COPY --from=basic /src/result.txt ./basic.txt
-COPY --from=pascal /src/result.txt ./pascal.txt
-COPY --from=pypy /src/result.txt ./pypy.txt
-COPY --from=intelfortran /src/result.txt ./intelfortran.txt
-RUN for result in ./*.txt; do \
-        sum=$(sed -n '3{s/^[[:space:]]*//;s/[[:space:]]*$//;p;}' "$result"); \
-        if [ "$sum" != "5000000050000000" ]; then \
-            echo "Invalid sum in $result: expected 5000000050000000, got '$sum'" >&2; \
-            exit 1; \
-        fi; \
-    done
-ENTRYPOINT cp -r . /result
+FROM php:8.4-cli as php
+WORKDIR /src
+COPY php/app.php .
+ENTRYPOINT ["php", "-d", "opcache.jit=disable", "app.php"]
+
+# ==================================================
+FROM gcc:latest as cpp
+WORKDIR /src
+COPY cpp/app.cpp .
+RUN g++ -std=c++17 -O3 -o app app.cpp
+ENTRYPOINT ["./app"]
+
+# ==================================================
+FROM gcc:latest as zig
+WORKDIR /src
+RUN curl -fsSL https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz -o /tmp/zig.tar.xz \
+    && echo '02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239  /tmp/zig.tar.xz' | sha256sum -c - \
+    && mkdir -p /opt/zig \
+    && tar -xJf /tmp/zig.tar.xz -C /opt/zig --strip-components=1 \
+    && rm /tmp/zig.tar.xz
+COPY zig/app.zig .
+RUN /opt/zig/zig build-exe -O ReleaseFast -lc -femit-bin=app app.zig
+ENTRYPOINT ["./app"]
+
+# ==================================================
+FROM base as haskell
+WORKDIR /src
+RUN apt-get update && apt-get install -y --no-install-recommends ghc
+COPY haskell/app.hs .
+RUN ghc -O2 -o app app.hs
+ENTRYPOINT ["./app"]

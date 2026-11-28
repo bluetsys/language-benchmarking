@@ -23,7 +23,7 @@ try {
     const sum = Number(sumText);
 
     if (!language || !/^\d+$/.test(sumText) || !Number.isSafeInteger(sum) ||
-        !/^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(elapsedSeconds)) {
+      !/^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(elapsedSeconds)) {
       throw new Error(`Invalid benchmark result in ${file}`);
     }
 
