@@ -6,17 +6,22 @@ import (
 )
 
 func main() {
-	add := 0
+	const block int64 = 1_000_000_000_000
+	var add, completed int64
 	st := time.Now()
 
-	for i := 1; i <= 100000000; i++ {
-		add = add + i
+	for i := int64(1); i <= 100000000; i++ {
+		add += i
+		if add >= block {
+			add -= block
+			completed += block
+		}
 	}
 
-	ed := float64(time.Since(st))
+	ed := time.Since(st).Seconds()
 
 	fmt.Println("==========================")
 	fmt.Println("go")
-	fmt.Println(add)
-	fmt.Printf("%v", ed/1000000000)
+	fmt.Println(completed + add)
+	fmt.Println(ed)
 }

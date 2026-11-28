@@ -6,12 +6,13 @@ RUN apt-get install -y openjdk-17-jdk gfortran gnucobol scala lua5.2 sqlite3 yab
 FROM base as fortran
 WORKDIR /src
 COPY fortran/app.f90 .
-RUN gfortran -o ./app app.f90
+RUN gfortran -O3 -o ./app app.f90
 RUN ./app >> result.txt
 
 # ==================================================
 FROM base as lua
 WORKDIR /src
+RUN apt-get install -y lua-socket
 COPY lua/app.lua .
 RUN lua app.lua >> result.txt
 
@@ -71,12 +72,12 @@ RUN gcc -O3 -o app app.c
 RUN ./app >> result.txt
 
 # ==================================================
-FROM mcr.microsoft.com/dotnet/sdk as dotnet-cs
+FROM mcr.microsoft.com/dotnet/sdk:11.0 as dotnet-cs
 WORKDIR /src
 COPY csharp/csharp.csproj .
 COPY csharp/Program.cs .
 RUN dotnet build -c Release
-RUN ./bin/Release/net7.0/csharp >> result.txt
+RUN ./bin/Release/net11.0/csharp >> result.txt
 
 # ==================================================
 FROM python as python
@@ -97,7 +98,7 @@ COPY ruby/app.ru .
 RUN ruby --jit app.ru >> result.txt
 
 # ==================================================
-FROM openjdk as openjdk
+FROM base as openjdk
 WORKDIR /src
 COPY java/app.java .
 RUN java app.java openjdk >> result.txt
@@ -188,4 +189,11 @@ COPY --from=basic /src/result.txt ./basic.txt
 COPY --from=pascal /src/result.txt ./pascal.txt
 COPY --from=pypy /src/result.txt ./pypy.txt
 COPY --from=intelfortran /src/result.txt ./intelfortran.txt
+RUN for result in ./*.txt; do \
+        sum=$(sed -n '3{s/^[[:space:]]*//;s/[[:space:]]*$//;p;}' "$result"); \
+        if [ "$sum" != "5000000050000000" ]; then \
+            echo "Invalid sum in $result: expected 5000000050000000, got '$sum'" >&2; \
+            exit 1; \
+        fi; \
+    done
 ENTRYPOINT cp -r . /result

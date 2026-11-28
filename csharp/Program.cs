@@ -1,14 +1,24 @@
-﻿ulong add = 0;
-var st = System.DateTime.Now;
+﻿using System.Diagnostics;
+using System.Globalization;
 
-for (ulong index = 1; index <= 100000000; index++)
+const long block = 1_000_000_000_000;
+long add = 0;
+long completed = 0;
+var stopwatch = Stopwatch.StartNew();
+
+for (long index = 1; index <= 100000000; index++)
 {
-    add = add + index;
+    add += index;
+    if (add >= block)
+    {
+        add -= block;
+        completed += block;
+    }
 }
 
-var ed = System.DateTime.Now - st;
+stopwatch.Stop();
 
 System.Console.WriteLine("==========================");
 System.Console.WriteLine("C#");
-System.Console.WriteLine(add);
-System.Console.WriteLine(ed.Milliseconds / 1000F);
+System.Console.WriteLine(completed + add);
+System.Console.WriteLine(stopwatch.Elapsed.TotalSeconds.ToString(CultureInfo.InvariantCulture));

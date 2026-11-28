@@ -2,18 +2,25 @@
 object HelloWorld {
    def main(args: Array[String]) {
        
-       var add = 0L;
-       var index = 0L;
+       val block = 1000000000000L
+       var completed = 0L
+       var add = 0L
+       var index = 1
        
-       val st = System.currentTimeMillis
-       for( index <- 1 to 100000000){
-        add = add + index;
+       val st = System.nanoTime()
+       while (index <= 100000000) {
+          add += index
+          if (add >= block) {
+             add -= block
+             completed += block
+          }
+          index += 1
        }
-       val et = System.currentTimeMillis - st;
+       val et = System.nanoTime() - st
        
        println("==========================");
        println("scala");
-       println(add);
-       println(et / 1000.0f);
+       println(completed + add)
+       println(et / 1000000000.0)
    }
 }

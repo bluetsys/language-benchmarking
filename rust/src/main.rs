@@ -1,16 +1,22 @@
-use std::time::{Instant};
+use std::time::Instant;
 
 fn main() {
 
-    let mut _add: i64 = 0;
+    const BLOCK: i64 = 1_000_000_000_000;
+    let mut add = 0;
+    let mut completed = 0;
     let now = Instant::now();
-    for _index in 1..100000001 {
-        _add = _add + _index;
+    for index in 1..=100_000_000 {
+        add += index;
+        if add >= BLOCK {
+            add -= BLOCK;
+            completed += BLOCK;
+        }
     }
 
-    let duration = Instant::now();
+    let elapsed = now.elapsed().as_secs_f64();
     println!("==========================");
     println!("rust");
-    println!("{:?}", _add);
-    println!("{:?}",((duration - now).as_nanos()) as f64 / 1000.0);
+    println!("{}", completed + add);
+    println!("{:.9}", elapsed);
 }

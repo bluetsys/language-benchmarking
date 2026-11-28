@@ -1,27 +1,29 @@
 PROGRAM CONSOLE1
 
-    ! IMPLICIT NONE
-
-    REAL          :: START, FINISH
-    INTEGER(8)    :: ADD, INDEX = 0
-
-    character(len=32)           :: arg
+    USE, INTRINSIC :: ISO_FORTRAN_ENV, ONLY: INT64, REAL64
+    IMPLICIT NONE
+    INTEGER(INT64), PARAMETER :: BLOCK_SIZE = 1000000000000_INT64
+    INTEGER(INT64) :: START, FINISH, TICKS_PER_SECOND
+    INTEGER(INT64) :: ADD, COMPLETED, INDEX
+    CHARACTER(LEN=32) :: ARG
 
     call get_command_argument(1, arg)
 
-    ADD = 0;
-
-    CALL CPU_TIME(START)
-        DO INDEX = 0, 100000000
-            ADD = ADD + INDEX
-        END DO
-    CALL CPU_TIME(FINISH)
+    ADD = 0
+    COMPLETED = 0
+    CALL SYSTEM_CLOCK(START, TICKS_PER_SECOND)
+    DO INDEX = 1, 100000000
+        ADD = ADD + INDEX
+        IF (ADD >= BLOCK_SIZE) THEN
+            ADD = ADD - BLOCK_SIZE
+            COMPLETED = COMPLETED + BLOCK_SIZE
+        END IF
+    END DO
+    CALL SYSTEM_CLOCK(FINISH)
 
     PRINT *, '=========================='
     PRINT *, 'fortran', arg
-100 FORMAT(I16)
-    WRITE ( *, 100 ) ADD
-101 FORMAT(F9.7)
-    WRITE ( *, 101 ) FINISH - START
+    WRITE (*, '(I0)') COMPLETED + ADD
+    WRITE (*, '(F16.9)') REAL(FINISH - START, REAL64) / TICKS_PER_SECOND
 
 END PROGRAM CONSOLE1

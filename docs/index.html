@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>언어별 합산 벤치마크</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, sans-serif;
+    }
+    body { margin: 0; }
+    main { max-width: 52rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 0.65rem 0.45rem;
+      border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+      text-align: left;
+    }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>언어별 합산 벤치마크</h1>
+    <p>1부터 100,000,000까지의 합계를 계산한 결과입니다.</p>
+    <p id="status" role="status" hidden></p>
+    <table aria-label="언어별 합산 결과" hidden>
+      <thead>
+        <tr>
+          <th scope="col">언어</th>
+          <th scope="col" class="number">합계</th>
+          <th scope="col" class="number">경과 시간 (초)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+  <script src="./meage.js"></script>
+  <script>
+    const results = globalThis.benchmarkResults;
+    const table = document.querySelector('table');
+    const status = document.querySelector('#status');
+
+    if (!Array.isArray(results) || results.length === 0) {
+      status.textContent = '벤치마크 결과를 불러올 수 없습니다.';
+      status.hidden = false;
+    } else {
+      const body = table.tBodies[0];
+      const sortedResults = [...results].sort(
+        (first, second) => Number(first.elapsedSeconds) - Number(second.elapsedSeconds),
+      );
+      for (const { language, sum, elapsedSeconds } of sortedResults) {
+        const row = body.insertRow();
+        row.insertCell().textContent = language;
+        const sumCell = row.insertCell();
+        sumCell.textContent = String(sum);
+        sumCell.className = 'number';
+        const timeCell = row.insertCell();
+        timeCell.textContent = Number(elapsedSeconds).toFixed(6);
+        timeCell.className = 'number';
+      }
+      table.hidden = false;
+    }
+  </script>
+</body>
+</html>

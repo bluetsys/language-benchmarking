@@ -1,12 +1,18 @@
+block = 1_000_000_000_000
+completed = 0
 sum = 0
-st = Time.now
-for index in 0...100000001
-    sum = sum + index 
+st = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+for index in 1..100000000
+    sum += index
+    if sum >= block
+        sum -= block
+        completed += block
+    end
 end
 
-ed = Time.now - st
+ed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - st
 
 puts "=========================="
 puts "ruby"
-puts sum
+puts completed + sum
 puts ed

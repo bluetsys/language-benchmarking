@@ -1,11 +1,18 @@
+block = 1000000000000
+completed = 0
+add = 0
+st = peek("millisrunning")
 for index = 1 to 100000000
     add = add + index
+    if add >= block then
+        add = add - block
+        completed = completed + block
+    endif
 next
 
-se = peek("secondsrunning")
-mi = peek("millisrunning")
+elapsed = (peek("millisrunning") - st) / 1000
 
 print "=========================="
 print "basic"
-print str$(add)
-print str$(se) + "." + str$(mi)
+print str$(completed + add, "%.0f")
+print str$(elapsed, "%.3f")
