@@ -19,6 +19,6 @@ for (long index = 1; index <= 100000000; index++)
 stopwatch.Stop();
 
 System.Console.WriteLine("==========================");
-System.Console.WriteLine("C#");
+System.Console.WriteLine("C# - dotnet 11, C# 15");
 System.Console.WriteLine(completed + add);
 System.Console.WriteLine(stopwatch.Elapsed.TotalSeconds.ToString(CultureInfo.InvariantCulture));

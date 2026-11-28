@@ -20,7 +20,7 @@ int main()
     const auto finish = std::chrono::steady_clock::now();
     const std::chrono::duration<double> elapsed = finish - start;
 
-    std::cout << "==========================\nC++\n"
+    std::cout << "==========================\nC++ - g++\n"
               << completed + remainder << '\n'
               << std::fixed << std::setprecision(9) << elapsed.count() << '\n';
 }

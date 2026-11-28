@@ -41,14 +41,19 @@
 
     table {
       width: 100%;
-      border-collapse: collapse;
+      grid-area: table;
+      border-collapse: separate;
+      border-spacing: 0;
     }
 
     th,
     td {
-      padding: 0.65rem 0.45rem;
+      box-sizing: border-box;
+      height: var(--result-row-height);
+      padding: 0 0.45rem;
       border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
       text-align: left;
+      white-space: nowrap;
     }
 
     .number {
@@ -79,23 +84,45 @@
     }
 
     .results-layout {
+      --result-row-height: 1.9rem;
       display: grid;
-      grid-template-columns: minmax(29rem, 1fr) minmax(26rem, 1fr);
+      grid-template-columns: minmax(max-content, 1fr) minmax(29rem, 1fr);
+      grid-template-areas: "controls intro" "table chart";
       align-items: start;
-      gap: 2rem;
+      column-gap: 2rem;
       overflow-x: auto;
+    }
+
+    #comparison-controls {
+      grid-area: controls;
+    }
+
+    #chart-intro {
+      grid-area: intro;
     }
 
     #chart-heading {
       margin-block-start: 0;
     }
 
+    #elapsed-chart:not([hidden]) {
+      grid-area: chart;
+      display: grid;
+      grid-template-columns: max-content minmax(7rem, 1fr) 6rem;
+      column-gap: 0.65rem;
+    }
+
+    #elapsed-chart > * {
+      grid-column: 1 / -1;
+    }
+
     .chart-axis,
+    .chart-list,
     .chart-row {
       display: grid;
-      grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 3fr) 6rem;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
       align-items: center;
-      gap: 0.65rem;
     }
 
     .chart-ticks {
@@ -104,6 +131,10 @@
       height: 1.15rem;
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
+    }
+
+    .chart-axis {
+      height: var(--result-row-height);
     }
 
     .chart-ticks span {
@@ -121,14 +152,15 @@
 
     .chart-list {
       list-style: none;
-      margin: 0.5rem 0 0;
+      margin: 0;
       padding: 0;
     }
 
     .chart-row {
-      padding: 0.35rem 0;
+      box-sizing: border-box;
+      height: var(--result-row-height);
       border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
 
     .chart-row.selected {
@@ -167,11 +199,15 @@
     <h1>언어별 합산 벤치마크</h1>
     <p>1부터 100,000,000까지의 합계를 계산한 결과입니다.</p>
     <p id="status" role="status" hidden></p>
-    <p id="comparison-controls" hidden>
-      <label for="baseline">기준 언어</label>
-      <select id="baseline"></select>
-    </p>
     <div class="results-layout" role="region" aria-label="벤치마크 표와 차트" tabindex="0">
+      <p id="comparison-controls" hidden>
+        <label for="baseline">기준 언어</label>
+        <select id="baseline"></select>
+      </p>
+      <div id="chart-intro" hidden>
+        <h2 id="chart-heading">언어별 경과 시간</h2>
+        <p>가로축은 로그 눈금(초)이며, 왼쪽에 가까울수록 빠릅니다.</p>
+      </div>
       <table aria-label="언어별 합산 결과" hidden>
         <thead>
           <tr>
@@ -184,8 +220,6 @@
         <tbody></tbody>
       </table>
       <section id="elapsed-chart" aria-labelledby="chart-heading" hidden>
-        <h2 id="chart-heading">언어별 경과 시간</h2>
-        <p>가로축은 로그 눈금(초)이며, 왼쪽에 가까울수록 빠릅니다.</p>
         <div class="chart-axis" aria-hidden="true">
           <div class="chart-ticks"></div>
         </div>
@@ -230,6 +264,7 @@
       }
 
       chart.hidden = false;
+      document.querySelector('#chart-intro').hidden = false;
       return results.map(({ language, elapsedSeconds }) => {
         const seconds = Number(elapsedSeconds);
         const percent = seconds > 0 ? 100 * (Math.log10(seconds) - minPower) / scale : 0;

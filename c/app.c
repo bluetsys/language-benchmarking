@@ -32,7 +32,7 @@ int main()
                      (end.tv_nsec - start.tv_nsec) / 1e9;
 
     printf("==========================\r\n");
-    printf("gcc\r\n");
+    printf("c - gcc\r\n");
     printf("%" PRId64 "\r\n", completed + add);
     printf("%.9f\r\n", elapsed);
 }
