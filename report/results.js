@@ -4,82 +4,82 @@
     {
       "language": "basic",
       "sum": 5000000050000000,
-      "elapsedSeconds": "6.337"
+      "elapsedSeconds": "6.294"
     },
     {
       "language": "C++ - g++",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.019039073"
+      "elapsedSeconds": "0.018856256"
     },
     {
       "language": "dart",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.036973"
+      "elapsedSeconds": "0.042628989"
     },
     {
       "language": "C# - dotnet 11, C# 15",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.0241271"
+      "elapsedSeconds": "0.0230027"
     },
     {
       "language": "fortran",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.031377140"
+      "elapsedSeconds": "0.031402910"
     },
     {
       "language": "c - gcc",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.018991169"
+      "elapsedSeconds": "0.019550126"
     },
     {
       "language": "go",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.064958472"
+      "elapsedSeconds": "0.064837195"
     },
     {
       "language": "Haskell",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.018823524"
+      "elapsedSeconds": "0.018496900"
     },
     {
       "language": "fortran - intel",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.036672000"
+      "elapsedSeconds": "0.035341000"
     },
     {
       "language": "julia",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.067747165"
+      "elapsedSeconds": "0.066094643"
     },
     {
       "language": "kotlin - java",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.034602952"
+      "elapsedSeconds": "0.033717926"
     },
     {
       "language": "lua",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.63624095916748"
+      "elapsedSeconds": "0.63879299163818"
     },
     {
       "language": "assembly",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.020743668"
+      "elapsedSeconds": "0.021849683"
     },
     {
       "language": "nodejs",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.305651134"
+      "elapsedSeconds": "0.305454277"
     },
     {
       "language": "cobol",
       "sum": 5000000050000000,
-      "elapsedSeconds": "2.14"
+      "elapsedSeconds": "2.17"
     },
     {
       "language": "java - openjdk",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.038883772"
+      "elapsedSeconds": "0.039029498"
     },
     {
       "language": "pascal",
@@ -89,57 +89,57 @@
     {
       "language": "perl",
       "sum": 5000000050000000,
-      "elapsedSeconds": "2.010117859"
+      "elapsedSeconds": "2.011807516"
     },
     {
       "language": "PHP (CLI, JIT off)",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.471508281"
+      "elapsedSeconds": "0.464595084"
     },
     {
       "language": "python -  pypy",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.05791894"
+      "elapsedSeconds": "0.06001578"
     },
     {
       "language": "python",
       "sum": 5000000050000000,
-      "elapsedSeconds": "7.83141699"
+      "elapsedSeconds": "7.91244297"
     },
     {
       "language": "R",
       "sum": 5000000050000000,
-      "elapsedSeconds": "1.624404"
+      "elapsedSeconds": "1.611915"
     },
     {
       "language": "ruby",
       "sum": 5000000050000000,
-      "elapsedSeconds": "1.494421060999997"
+      "elapsedSeconds": "1.4913527389999999"
     },
     {
       "language": "rust",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.064688516"
+      "elapsedSeconds": "0.065019570"
     },
     {
       "language": "scala",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.038945522"
+      "elapsedSeconds": "0.039431477"
     },
     {
       "language": "sql - sqlite",
       "sum": 5000000050000000,
-      "elapsedSeconds": "17.74"
+      "elapsedSeconds": "17.66"
     },
     {
       "language": "swift",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.040490325"
+      "elapsedSeconds": "0.038491104"
     },
     {
       "language": "Zig",
       "sum": 5000000050000000,
-      "elapsedSeconds": "0.068920110"
+      "elapsedSeconds": "0.068352713"
     }
   ];
   if (typeof module === 'object' && module.exports) {
